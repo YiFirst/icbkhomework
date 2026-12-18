@@ -31,10 +31,30 @@ void dehsv (const string& a, vector<int>& hsv){
     }
 }
 
-void cirfix(Mat a,Mat b){           //修复球形
-
-
+void cirfix(Mat &a){           //修复球形
+    Point myPoint(0, 0);
+    vector<vector<Point>> contours;
+	vector<Vec4i> hierarchy;
+    findContours(a, contours, hierarchy, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+    // Mat vis;
+    // cvtColor(a, vis, COLOR_GRAY2BGR); 
+    vector<Rect> boundRect(contours.size());
+    for(int i=0;i<contours.size();i++){
+        boundRect[i]=boundingRect(contours[i]);//boundingRect可以对findContours输出确定长方形
+            float ar = (float)boundRect[i].width/(float)boundRect[i].height;
+            if (ar >1.7f && ar<2.3f){
+                myPoint.x = boundRect[i].x + boundRect[i].width / 2;
+                myPoint.y = boundRect[i].y;
+                circle(a,myPoint,23,255,FILLED);
+                // rectangle(vis,boundRect[i],Scalar(0,255,0));
+            }
+            // else{
+            //     myPoint.x = boundRect[i].x + boundRect[i].width / 2;
+            //     myPoint.y = boundRect[i].y + boundRect[i].height / 2;
+            // }
+        }
 }
+
 
 
 
@@ -76,10 +96,10 @@ void divde(Mat &a,Mat &b,int &n){
 
 
 
-void p5 (const Mat &a, Mat &b){
-	Mat kernel = getStructuringElement(MORPH_RECT, Size(7, 7));
-    erode(a, b, kernel);
-}
+// void p5 (const Mat &a, Mat &b){
+// 	Mat kernel = getStructuringElement(MORPH_RECT, Size(7, 7));
+//     erode(a, b, kernel);
+// }
 
 
 int main(){
@@ -116,6 +136,9 @@ int main(){
         mask.setTo(0, bh == i);
 
         dilate(mask, mask, k2);
+
+        cirfix(mask);
+
 
 
     }
