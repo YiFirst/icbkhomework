@@ -31,25 +31,57 @@ void dehsv (const string& a, vector<int>& hsv){
     }
 }
 
-void divde(Mat &a,Mat &b){
-    distanceTransform(a,b,DIST_L2,5);
+
+
+
+
+
+void divde(Mat &a,Mat &b,int &n){
+    Mat d;
+    distanceTransform(a,d,DIST_L2,5);
     double mn, mx;
-    minMaxLoc(b, &mn, &mx);
+    minMaxLoc(d, &mn, &mx);
+    Mat c ;
+    dilate(d, c, getStructuringElement(MORPH_ELLIPSE, Size(15, 15)));
+    Mat top, high;
+    compare(d,c,top,CMP_GE);
+    compare(d, 0.5* mx,high,CMP_GE);
+    bitwise_and(top,high,top);    
+
+    Mat point;
+    dilate(top,point,getStructuringElement(MORPH_ELLIPSE, Size(15,15)));
+    bitwise_and(a, point, a);
+    
+    Mat air;
+    n = connectedComponents(point,air);
+
+    air=air+1;
+    Mat subg ;
+    dilate(a,subg,getStructuringElement(MORPH_ELLIPSE,Size(5,5)));
+
+    Mat unknown;
+    subtract(subg,point,unknown);
+
+    air.setTo(0,unknown);
+
+    Mat vis;
+    cvtColor(a, vis, COLOR_GRAY2BGR);
+    watershed(vis, air);
+
 }
 
 
 
 
-// void hsvget (const Mat &a, Mat &b){
-// 	Mat kernel = getStructuringElement(MORPH_RECT, Size(50, 50));
-//     erode(a, b, kernel);
-
-// }
+void p5 (const Mat &a, Mat &b){
+	Mat kernel = getStructuringElement(MORPH_RECT, Size(7, 7));
+    erode(a, b, kernel);
+}
 
 
 int main(){
     Mat imgHsv,mask,imgDil,zzzz,fhsv;
-    string path = "1.jpg";
+    string path = "5.jpg";
     Mat img = imread(path);
     cvtColor(img, imgHsv, COLOR_BGR2HSV);;
     vector<int> hsv;
@@ -63,6 +95,8 @@ int main(){
         Scalar upper2(hsv[9], hsv[10], hsv[11]);
         inRange(imgHsv, lower2, upper2, m2);
         mask = m1|m2;
+        p5(mask,mask);
+
     }
     else {Scalar lower(hsv[0], hsv[1], hsv[2]);
           Scalar upper(hsv[3], hsv[4], hsv[5]);
@@ -73,12 +107,12 @@ int main(){
 	// dilate(mask, imgDil, kernel);
 	// erode(imgDil, zzzz, kernel);
 
-    hsvget(zzzz,fhsv);
-    namedWindow("Mask", WINDOW_NORMAL);
-    resizeWindow("Mask", 800, 600);
-    imshow("Mask", fhsv);
+
+    // namedWindow("Mask", WINDOW_NORMAL);
+    // resizeWindow("Mask", 800, 600);
+    // imshow("Mask", fhsv);
     namedWindow("Mask1", WINDOW_NORMAL);
-    resizeWindow("Mask1", 800, 600);
+    resizeWindow("Mask1", 1200, 900);
     imshow("Mask1", mask);
     waitKey(0);
     return 0;
