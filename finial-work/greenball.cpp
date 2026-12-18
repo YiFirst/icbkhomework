@@ -120,23 +120,30 @@ void degray(Mat &a){
         int v = connectedComponentsWithStats(a, bh, s, xy);
 
         for (int i = 1; i < v; ++i)
-        if (s.at<int>(i, CC_STAT_AREA) < 700)
+        if (s.at<int>(i, CC_STAT_AREA) < 802 || s.at<int>(i, CC_STAT_AREA) > 1349)
         a.setTo(0, bh == i);
         
-            Point myPoint(0, 0);
+    Point myPoint(0, 0);
     vector<vector<Point>> contours;
 	vector<Vec4i> hierarchy;
     findContours(a, contours, hierarchy, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
     // Mat vis;
     // cvtColor(a, vis, COLOR_GRAY2BGR); 
     vector<Rect> boundRect(contours.size());
-    for(int i=0;i<contours.size();i++){
-        boundRect[i]=boundingRect(contours[i]);//boundingRect可以对findContours输出确定长方形
-            float ar = (float)boundRect[i].width/(float)boundRect[i].height;
-            if (ar >1.7f && ar<0.6f){
-            a.setTo(0, bh == i);
-        }
+    for (int w = 0; w < (int)contours.size(); w++) {
+    boundRect[w] = boundingRect(contours[w]);
+
+    float ar = (float)boundRect[w].width / boundRect[w].height;
+    float ext = contourArea(contours[w]) /
+                (float)(boundRect[w].width * boundRect[w].height);
+
+    if (ar < 0.8f || ar > 1.4f ||
+        boundRect[w].width < 28 || boundRect[w].width > 52 ||
+        boundRect[w].height < 28 || boundRect[w].height > 52 ||
+        ext < 0.60f) {
+        drawContours(a, contours, w, Scalar(0), FILLED);
     }
+}
 }
 
 
@@ -178,7 +185,7 @@ int main(){
         // Scalar upper2(hsv[9], hsv[10], hsv[11]);
         // inRange(imgHsv, lower2, upper2, m2);
         mask = m2|m1;
-        // mask = mask|gray;
+        mask = mask|gray;
         Mat k1 = getStructuringElement(MORPH_RECT, Size(6, 6));
         Mat k2 = getStructuringElement(MORPH_RECT, Size(12, 12));
         Mat k3 = getStructuringElement(MORPH_RECT, Size(2, 2));
