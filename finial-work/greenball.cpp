@@ -26,12 +26,15 @@ void dehsv (const string& a, vector<int>& hsv){
         hsv = {29,65,117,43,179,203};
     }
     else {
-        hsv = {16,23,66,57,201,217, //grey
-            22,47,105,52,132,204};//green
+        hsv = {0,65,99,23,194,255,
+                15,42,84,51,116,200};//green
     }
 }
 
+void cirfix(Mat a,Mat b){           //修复球形
 
+
+}
 
 
 
@@ -91,11 +94,29 @@ int main(){
         Scalar lower1(hsv[0], hsv[1], hsv[2]);
         Scalar upper1(hsv[3], hsv[4], hsv[5]);
         inRange(imgHsv, lower1, upper1, m1);
+
+        Mat kernel = getStructuringElement(MORPH_RECT, Size(7, 7));
+        dilate(m1, m1, kernel);
+        erode(m1, m1, kernel);
+
         Scalar lower2(hsv[6], hsv[7], hsv[8]);
         Scalar upper2(hsv[9], hsv[10], hsv[11]);
         inRange(imgHsv, lower2, upper2, m2);
-        mask = m1|m2;
-        p5(mask,mask);
+        mask = m2-m1;
+        Mat k1 = getStructuringElement(MORPH_RECT, Size(5, 5));
+        Mat k2 = getStructuringElement(MORPH_RECT, Size(10, 10));
+        Mat k3 = getStructuringElement(MORPH_RECT, Size(2, 2));
+        erode(mask, mask, k1);
+        dilate(mask, mask, k3);
+
+        Mat bh, s, xy;
+        int n = connectedComponentsWithStats(mask, bh, s, xy);
+        for (int i = 1; i < n; ++i)
+        if (s.at<int>(i, CC_STAT_AREA) < 100)
+        mask.setTo(0, bh == i);
+
+        dilate(mask, mask, k2);
+
 
     }
     else {Scalar lower(hsv[0], hsv[1], hsv[2]);

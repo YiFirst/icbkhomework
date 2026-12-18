@@ -18,21 +18,21 @@ int main()
     int hmin1 = 0, smin1 = 0, vmin1 = 0;
     int hmax1 = 179, smax1 = 255, vmax1 = 255;
 
-    namedWindow("Trackbars1", (640, 200)); // Create Window
-    createTrackbar("Hue Min", "Trackbars1", &hmin, 179);
-    createTrackbar("Hue Max", "Trackbars1", &hmax, 179);
-    createTrackbar("Sat Min", "Trackbars1", &smin, 255);
-    createTrackbar("Sat Max", "Trackbars1", &smax, 255);
-    createTrackbar("Val Min", "Trackbars1", &vmin, 255);
-    createTrackbar("Val Max", "Trackbars1", &vmax, 255);
+    namedWindow("Trackbars", (640, 200)); // Create Window
+    createTrackbar("Hue Min", "Trackbars", &hmin, 179);
+    createTrackbar("Hue Max", "Trackbars", &hmax, 179);
+    createTrackbar("Sat Min", "Trackbars", &smin, 255);
+    createTrackbar("Sat Max", "Trackbars", &smax, 255);
+    createTrackbar("Val Min", "Trackbars", &vmin, 255);
+    createTrackbar("Val Max", "Trackbars", &vmax, 255);
 
-    namedWindow("Trackbars2", (640, 200)); // Create Window
-    createTrackbar("Hue Min", "Trackbars2", &hmin1, 179);
-    createTrackbar("Hue Max", "Trackbars2", &hmax1, 179);
-    createTrackbar("Sat Min", "Trackbars2", &smin1, 255);
-    createTrackbar("Sat Max", "Trackbars2", &smax1, 255);
-    createTrackbar("Val Min", "Trackbars2", &vmin1, 255);
-    createTrackbar("Val Max", "Trackbars2", &vmax1, 255);
+    namedWindow("Trackbars1", (640, 200)); // Create Window
+    createTrackbar("Hue Min", "Trackbars1", &hmin1, 179);
+    createTrackbar("Hue Max", "Trackbars1", &hmax1, 179);
+    createTrackbar("Sat Min", "Trackbars1", &smin1, 255);
+    createTrackbar("Sat Max", "Trackbars1", &smax1, 255);
+    createTrackbar("Val Min", "Trackbars1", &vmin1, 255);
+    createTrackbar("Val Max", "Trackbars1", &vmax1, 255);
 
     while (true) {
 
@@ -68,7 +68,7 @@ int main()
         resizeWindow("Mask1", 800, 600);
         imshow("Mask1", mask1);
         
-        bitwise_or(mask, mask1, maska);
+        maska=mask1- mask;
 
         namedWindow("Maska", WINDOW_NORMAL);
         resizeWindow("Maska", 800, 600);
