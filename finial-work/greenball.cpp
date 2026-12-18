@@ -31,7 +31,11 @@ void dehsv (const string& a, vector<int>& hsv){
     }
 }
 
-void
+void divde(Mat &a,Mat &b){
+    distanceTransform(a,b,DIST_L2,5);
+    double mn, mx;
+    minMaxLoc(b, &mn, &mx);
+}
 
 
 
