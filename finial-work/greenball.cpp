@@ -14,10 +14,14 @@ using namespace std;
 void dehsv (const string& a, vector<int>& hsv,vector<int>& q,vector<double>& e){
 
     if (a == "1.jpg"){
-        hsv = {22,47,98,46,185,244};
+        hsv = {22, 47, 98, 46, 185, 244};
+    q = {22, 38, 20000, 130000,1};
+    e = {0.5, 2.0, 0.35};
     }
     else if (a == "2.jpg"){
-        hsv = {27, 71, 143, 33, 148, 191};
+        hsv = hsv = {27, 60, 140, 33, 150, 200};
+    q = {1, 2, 549, 4000,1};
+    e = {0.6, 1.35, 0.5};
     }
     else if (a == "3.jpg"){
         hsv = {26,70,110, 38,200,235,
@@ -91,11 +95,6 @@ void fkmask(Mat &a,vector<int>& q,vector<double>& e){
     // imshow("Mask", a);
         a = fk;
 }
-
-
-
-
-
 
 void divde(Mat &a,Mat &b,string f){
     Mat d;
@@ -214,7 +213,11 @@ void degray(Mat &a){
 int main(){
     Mat bh, s, xy;
     Mat imgHsv,mask,imgDil,zzzz,fhsv;
-    string path = "3.jpg";
+
+    for(int u =0,u < 5,u++){
+
+
+    string path = "2.jpg";
     Mat img = imread(path);
     cvtColor(img, imgHsv, COLOR_BGR2HSV);
     vector<int> hsv,q;vector<double> e;
