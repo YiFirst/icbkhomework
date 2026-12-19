@@ -7,12 +7,12 @@ void dehsv (const string& a, vector<int>& hsv,vector<int>& q,vector<double>& e){
 
     if (a == "1.jpg"){
         hsv = {22, 47, 98, 46, 185, 244};
-    q = {22, 38, 20000, 130000,1};
+    q = {22, 38, 20000, 130000,3};
     e = {0.5, 2.0, 0.35};
     }
     else if (a == "2.jpg"){
         hsv = hsv = {27, 60, 140, 33, 150, 200};
-    q = {1, 2, 549, 4000,1};
+    q = {1, 2, 549, 4000,9};
     e = {0.6, 1.35, 0.5};
     }
     else if (a == "3.jpg"){
@@ -24,7 +24,7 @@ void dehsv (const string& a, vector<int>& hsv,vector<int>& q,vector<double>& e){
     else if (a == "4.jpg"){
         hsv = {26,70,110, 38,200,235,
            24,80,120, 40,200,230};
-    q = {11, 20, 5626, 22505,1};
+    q = {11, 20, 5626, 22505,3};
     e = {0.75, 1.35, 0.55};
 
     }
@@ -137,7 +137,18 @@ void divde(Mat &a,Mat &b,string f){
     Mat vis;
     cvtColor(a, vis, COLOR_GRAY2BGR);
     watershed(vis, air);
+
     a.setTo(Scalar(0), (air == -1));
+
+	erode(a, a, getStructuringElement(MORPH_RECT, Size(4,4)));//开缝
+
+    double bi = sqrt((double)b.rows * b.cols / (2730.0 * 1536.0));
+
+    vector<vector<Point>> contours;
+	vector<Vec4i> hierarchy;
+    findContours(a, contours, hierarchy, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+    drawContours(b,contours,-1,Scalar(254,107,77),8*bi);
+
         double mnv, mxv;
         minMaxLoc(air, &mnv, &mxv);      
         int idx = 1;
@@ -152,10 +163,8 @@ void divde(Mat &a,Mat &b,string f){
             if (a > best) { best = a; mi = i; }
         }
 
-        double bi = sqrt((double)b.rows * b.cols / (2730.0 * 1536.0));
-
         Rect r = boundingRect(cs[mi]);        
-        rectangle(b, r, Scalar(0, 255, 0), 6*bi); 
+        // rectangle(b, r, Scalar(0, 255, 0), 6*bi); 
         putText(b, to_string(idx++), Point(r.x, r.y - 4),
                 FONT_HERSHEY_SIMPLEX, 2*bi, Scalar(255, 0, 0), 6*bi);
     }
