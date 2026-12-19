@@ -1,11 +1,3 @@
-// 22,47,98,46,185,244/1.jpg
-// 0,64,0,179,207,209/2.jpg
-// 28,72,123,38,177,211/3jpg
-// 29,65,117,43,179,203/4.jpg
-
-// 16,23,66,57,201,217 grey
-// 22,47,105,52,132,204 green
-
 #include <iostream>
 #include <opencv2/opencv.hpp>
 using namespace cv;
@@ -122,9 +114,9 @@ void divde(Mat &a,Mat &b,string f){
     compare(d, fk* mx,high,CMP_GE);
     bitwise_and(top,high,top);  
     
-    namedWindow("Mask", WINDOW_NORMAL);
-    resizeWindow("Mask", 800, 600);
-    imshow("Mask", a);
+    // namedWindow("Mask", WINDOW_NORMAL);
+    // resizeWindow("Mask", 800, 600);
+    // imshow("Mask", a);
 
     Mat point;
     dilate(top,point,getStructuringElement(MORPH_ELLIPSE, Size(5,5)));
@@ -214,10 +206,9 @@ int main(){
     Mat bh, s, xy;
     Mat imgHsv,mask,imgDil,zzzz,fhsv;
 
-    for(int u =0,u < 5,u++){
-
-
-    string path = "2.jpg";
+    for(int u =0;u < 5;u++){
+    vector<string>pa = {"1.jpg","2.jpg","3.jpg","4.jpg","5.jpg"};
+    string path = pa[u];
     Mat img = imread(path);
     cvtColor(img, imgHsv, COLOR_BGR2HSV);
     vector<int> hsv,q;vector<double> e;
@@ -281,29 +272,29 @@ int main(){
 
     divde(mask,img,path);    
 
-
-
-
-
     // Mat kernel = getStructuringElement(MORPH_RECT, Size(7, 7));
 	// dilate(mask, imgDil, kernel);
 	// erode(imgDil, zzzz, kernel);
 
-
     // namedWindow("Mask", WINDOW_NORMAL);
     // resizeWindow("Mask", 800, 600);
     // imshow("Mask", fhsv);
-    namedWindow("Mask1", WINDOW_NORMAL);
-    resizeWindow("Mask1", 1200, 900);
-    imshow("Mask1", mask);
+    // namedWindow(path, WINDOW_NORMAL);
+    // resizeWindow(path, 1200, 900);
+    // imshow(path, mask);
 
-    namedWindow("Mask2", WINDOW_NORMAL);
-    resizeWindow("Mask2", 1200, 900);
-    imshow("Mask2", img);
+    namedWindow(path, WINDOW_NORMAL);
+    resizeWindow(path, 1200, 900);
+    imshow(path, img);
 
+    waitKey(1);
+    }
+    cout << "ESC" << endl;
+    while(true){
+        int key = waitKey(30);   
+        if(key == 27) break;    
+    }
 
-
-    waitKey(0);
+    destroyAllWindows();
     return 0;
-
 }
