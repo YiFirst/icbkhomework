@@ -9,7 +9,7 @@ using namespace std;
 int main()
 {
     // VideoCapture cap(0);
-    string path = "5.jpg";
+    string path = "3.jpg";
     Mat img = imread(path);
     Mat imgHSV, mask, imgColor;
         Mat imgHSV1, mask1, imgColor1, maska;
@@ -68,7 +68,7 @@ int main()
         resizeWindow("Mask1", 800, 600);
         imshow("Mask1", mask1);
         
-        maska=mask1- mask;
+        maska=mask1|mask;
 
         namedWindow("Maska", WINDOW_NORMAL);
         resizeWindow("Maska", 800, 600);

@@ -11,19 +11,26 @@
 using namespace cv;
 using namespace std;
 
-void dehsv (const string& a, vector<int>& hsv){
+void dehsv (const string& a, vector<int>& hsv,vector<int>& q,vector<double>& e){
 
     if (a == "1.jpg"){
         hsv = {22,47,98,46,185,244};
     }
     else if (a == "2.jpg"){
-        hsv = {0,64,0,179,207,209};
+        hsv = {27, 71, 143, 33, 148, 191};
     }
     else if (a == "3.jpg"){
-        hsv = {28,72,123,38,177,211};
+        hsv = {26,70,110, 38,200,235,
+       24,80,120, 40,200,230};
+    q = {1, 2, 549, 2600,7};
+    e = {0.75, 1.35, 0.50};
     }
     else if (a == "4.jpg"){
-        hsv = {29,65,117,43,179,203};
+        hsv = {26,70,110, 38,200,235,
+           24,80,120, 40,200,230};
+    q = {11, 20, 5626, 22505,1};
+    e = {0.75, 1.35, 0.55};
+
     }
     // else {
     //     {25, 25, 90, 70, 200, 255,
@@ -56,11 +63,41 @@ void cirfix(Mat &a){           //修复球形
         }
 }
 
+void fkmask(Mat &a,vector<int>& q,vector<double>& e){
+    morphologyEx(a, a, MORPH_OPEN,
+            getStructuringElement(MORPH_ELLIPSE, Size(q[0], q[0])));
+        morphologyEx(a, a, MORPH_CLOSE,
+            getStructuringElement(MORPH_ELLIPSE, Size(q[1], q[1])));
+
+        Mat labels, stats, centroids;
+        int n = connectedComponentsWithStats(a, labels, stats, centroids);
+        Mat fk = Mat::zeros(a.size(), CV_8UC1);
+        for (int i = 1; i < n; i++) {
+            int w = stats.at<int>(i, CC_STAT_WIDTH);
+            int h = stats.at<int>(i, CC_STAT_HEIGHT);
+            int area = stats.at<int>(i, CC_STAT_AREA);
+            float ar = (float)w / h;
+            float fill = (float)area / (w * h);
+
+
+            if (area > q[2] && area < q[3] &&
+                ar > e[0] && ar < e[1] && fill > e[2])
+                fk.setTo(255, labels == i);
+        }
+        morphologyEx(fk, fk, MORPH_CLOSE,
+            getStructuringElement(MORPH_ELLIPSE, Size(q[4], q[4])));
+    // namedWindow("Mask", WINDOW_NORMAL);
+    // resizeWindow("Mask", 800, 600);
+    // imshow("Mask", a);
+        a = fk;
+}
 
 
 
 
-void divde(Mat &a,Mat &b){
+
+
+void divde(Mat &a,Mat &b,string f){
     Mat d;
     distanceTransform(a,d,DIST_L2,5);
     double mn, mx;
@@ -69,12 +106,30 @@ void divde(Mat &a,Mat &b){
     dilate(d, c, getStructuringElement(MORPH_ELLIPSE, Size(10, 10)));
     Mat top, high;
     compare(d,c,top,CMP_GE);
-    compare(d, 0.5* mx,high,CMP_GE);
-    bitwise_and(top,high,top);    
+
+    double fk;
+
+    if (f == "1.jpg"){
+        fk=0.5;
+    }else if (f == "2.jpg"){
+        fk=0.5;
+    }else if (f == "3.jpg"){
+        fk=0.5;
+    }else if (f == "4.jpg"){
+        fk=0.7;
+    }else if (f == "5.jpg"){
+        fk=0.7;
+    }
+    compare(d, fk* mx,high,CMP_GE);
+    bitwise_and(top,high,top);  
+    
+    namedWindow("Mask", WINDOW_NORMAL);
+    resizeWindow("Mask", 800, 600);
+    imshow("Mask", a);
 
     Mat point;
-    dilate(top,point,getStructuringElement(MORPH_ELLIPSE, Size(40,40)));
-    bitwise_and(a, point, a);
+    dilate(top,point,getStructuringElement(MORPH_ELLIPSE, Size(5,5)));
+    bitwise_and(a, point, point);
     
     Mat air;
     int n = connectedComponents(point,air);
@@ -91,6 +146,7 @@ void divde(Mat &a,Mat &b){
     Mat vis;
     cvtColor(a, vis, COLOR_GRAY2BGR);
     watershed(vis, air);
+    a.setTo(Scalar(0), (air == -1));
         double mnv, mxv;
         minMaxLoc(air, &mnv, &mxv);      
         int idx = 1;
@@ -105,10 +161,12 @@ void divde(Mat &a,Mat &b){
             if (a > best) { best = a; mi = i; }
         }
 
+        double bi = sqrt((double)b.rows * b.cols / (2730.0 * 1536.0));
+
         Rect r = boundingRect(cs[mi]);        
-        rectangle(b, r, Scalar(0, 255, 0), 2); 
+        rectangle(b, r, Scalar(0, 255, 0), 6*bi); 
         putText(b, to_string(idx++), Point(r.x, r.y - 4),
-                FONT_HERSHEY_SIMPLEX, 0.5, Scalar(0, 255, 0), 1);
+                FONT_HERSHEY_SIMPLEX, 2*bi, Scalar(255, 0, 0), 6*bi);
     }
 
 }
@@ -156,11 +214,11 @@ void degray(Mat &a){
 int main(){
     Mat bh, s, xy;
     Mat imgHsv,mask,imgDil,zzzz,fhsv;
-    string path = "5.jpg";
+    string path = "3.jpg";
     Mat img = imread(path);
     cvtColor(img, imgHsv, COLOR_BGR2HSV);
-    vector<int> hsv;
-    dehsv(path, hsv);
+    vector<int> hsv,q;vector<double> e;
+    dehsv(path, hsv,q,e);
     if (path=="5.jpg"){
         Mat m1,m2, gray;
         inRange(imgHsv, Scalar(25, 25, 90),  Scalar(70, 200, 255), m1);
@@ -168,14 +226,10 @@ int main(){
         inRange(imgHsv, Scalar(5, 30, 45),   Scalar(35, 120, 150), gray);
 
         degray(gray);
-        
 
-
-            //  vector<Rect> R = filterBoxes(gray, 700, 25, 25, 60, 60, 0.6f, 1.7f, 0.55f);
-
-        namedWindow("Mask3", WINDOW_NORMAL);
-        resizeWindow("Mask3", 1200, 900);
-        imshow("Mask3", gray);
+        // namedWindow("Mask3", WINDOW_NORMAL);
+        // resizeWindow("Mask3", 1200, 900);
+        // imshow("Mask3", gray);
 
         Mat kernel = getStructuringElement(MORPH_RECT, Size(7, 7));
         dilate(m1, m1, kernel);
@@ -208,12 +262,21 @@ int main(){
 
         cirfix(mask);
     }
-    else {Scalar lower(hsv[0], hsv[1], hsv[2]);
-          Scalar upper(hsv[3], hsv[4], hsv[5]);
-          inRange(imgHsv, lower, upper, mask);
+    else 
+    {
+        Mat m1,m2,m3;
+        inRange(imgHsv, Scalar(hsv[0],hsv[1],hsv[2]), 
+                        Scalar(hsv[3],hsv[4],hsv[5]), m1);
+        inRange(imgHsv, Scalar(hsv[6],hsv[7],hsv[8]), 
+                        Scalar(hsv[9],hsv[10],hsv[11]), m2);
+        inRange(imgHsv, Scalar(18,185,100), Scalar(45,255,255), m3);
+
+        mask = (m1 | m2) & ~m3;
+        
+        fkmask(mask,q,e);
     }
 
-    divde(mask,img);    
+    divde(mask,img,path);    
 
 
 
